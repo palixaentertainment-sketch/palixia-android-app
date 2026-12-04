@@ -6,7 +6,7 @@ import {useAuth} from "../providers/AuthProvider";
 type Notification={id:string;recipient_id:string;actor_id:string|null;kind:string;message:string;link_url:string;read_at:string|null;created_at:string;newsletter_title?:string|null;newsletter_body?:string|null};
 type Filter="all"|"unread";
 const purple="#6D28D9";
-function iconFor(kind:string){if(kind.includes("like"))return "♡";if(kind.includes("comment")||kind.includes("reply"))return "✎";if(kind.includes("follow"))return "＋";if(kind.includes("spark")||kind.includes("tip"))return "✦";if(kind.includes("newsletter"))return "✉";return "•";}
+function iconFor(kind:string){if(kind.includes("like"))return "♡";if(kind.includes("comment")||kind.includes("reply"))return "✎";if(kind.includes("follow"))return "＋";if(kind.includes("spark")||kind.includes("tip"))return "✦";if(kind.includes("newsletter")||kind==="palixia_news")return "✉";if(kind==="new_chapter")return "▤";if(kind==="new_book")return "▣";return "•";}
 function labelFor(kind:string){return kind.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
 function relativeTime(value:string){const ms=Date.now()-new Date(value).getTime();if(ms<60000)return "Just now";if(ms<3600000)return Math.floor(ms/60000)+"m ago";if(ms<86400000)return Math.floor(ms/3600000)+"h ago";if(ms<604800000)return Math.floor(ms/86400000)+"d ago";return new Date(value).toLocaleDateString();}
 export default function Notifications(){
