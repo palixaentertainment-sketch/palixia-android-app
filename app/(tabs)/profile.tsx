@@ -1,14 +1,16 @@
 import {Alert,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
+import {useEffect,useState} from "react";
 import {useRouter} from "expo-router";
 import {supabase} from "../../lib/supabase";
 import {useAuth} from "../../providers/AuthProvider";
 export default function Profile(){
- const router=useRouter();const {session}=useAuth();const email=session?.user.email||"";
+ const router=useRouter();const {session}=useAuth();const email=session?.user.email||"";const [isAdmin,setIsAdmin]=useState(false);useEffect(()=>{let alive=true;if(session)supabase.from("profiles").select("role,status").eq("id",session.user.id).maybeSingle().then(r=>{if(alive)setIsAdmin(r.data?.role==="admin"&&r.data?.status==="active");});else setIsAdmin(false);return()=>{alive=false};},[session?.user.id]);
  async function logout(){const {error}=await supabase.auth.signOut();if(error)Alert.alert("Could not sign out",error.message);else router.replace("/sign-in");}
  return <ScrollView style={s.screen} contentContainerStyle={s.content}><Text style={s.kicker}>YOUR PALIXIA ACCOUNT</Text><Text style={s.title}>Your profile</Text>
  {!session?<View style={s.card}><Text style={s.cardTitle}>Welcome to Palixia.</Text><Text style={s.note}>Sign in or create an account to save books, follow writers and join the community.</Text><Pressable style={s.primary} onPress={()=>router.push("/sign-in")}><Text style={s.primaryText}>Log in or sign up</Text></Pressable></View>:<>
  <View style={s.profileCard}><View style={s.avatar}><Text style={s.avatarText}>{email[0]?.toUpperCase()||"P"}</Text></View><Text style={s.email}>{email}</Text><Text style={s.note}>Your Palixia account is connected to this app.</Text></View>
  <Text style={s.section}>Your account</Text>
+ {isAdmin&&<Pressable style={s.row} onPress={()=>router.push("/admin")}><Text style={s.rowTitle}>Admin control room</Text><Text style={s.arrow}>›</Text></Pressable>}
  <Pressable style={s.row} onPress={()=>router.push("/notifications")}><Text style={s.rowTitle}>Notifications</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/messages")}><Text style={s.rowTitle}>Messages from Palixia</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/groups")}><Text style={s.rowTitle}>Reading groups</Text><Text style={s.arrow}>›</Text></Pressable>
