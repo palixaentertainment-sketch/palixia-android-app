@@ -11,9 +11,9 @@ export default function Admin(){const {session}=useAuth();const router=useRouter
  supabase.from("books").select("id",{count:"exact",head:true}),
  supabase.from("books").select("id",{count:"exact",head:true}).eq("status","published"),
  supabase.from("chapters").select("id",{count:"exact",head:true}),
- supabase.from("chapter_reads").select("id",{count:"exact",head:true}),
+ supabase.from("chapter_reads").select("chapter_id",{count:"exact",head:true}),
  supabase.from("community_posts").select("id",{count:"exact",head:true}),
- supabase.from("moderation_reports").select("id",{count:"exact",head:true}).eq("status","pending"),
+ supabase.from("moderation_reports").select("id",{count:"exact",head:true}).eq("status","open"),
  supabase.from("visitor_events").select("id",{count:"exact",head:true})
  ]);
  const failed=[users,authors,books,published,chapters,reads,posts,reports,visitors].some(x=>x.error);
@@ -28,7 +28,7 @@ export default function Admin(){const {session}=useAuth();const router=useRouter
  <Text style={s.section}>Platform snapshot</Text><View style={s.grid}>{metrics.map(m=><View key={m.label} style={s.metric}><Text style={s.metricLabel}>{m.label}</Text><Text style={s.metricValue}>{m.value}</Text><Text style={s.metricHint}>{m.hint}</Text></View>)}</View>
  {error?<View style={s.warning}><Text style={s.warningTitle}>Some figures need attention</Text><Text style={s.warningText}>{error}</Text></View>:null}
  <Text style={s.section}>Administration</Text><Text style={s.muted}>These existing admin workflows remain available through the website. This app overview does not expose sensitive financial or moderation actions until their native permissions and flows are fully verified.</Text>
- <Pressable style={s.action} onPress={()=>router.push("/moderation")}><View style={s.actionIcon}><Text style={s.actionGlyph}>⚑</Text></View><View style={{flex:1}}><Text style={s.actionTitle}>Moderation desk</Text><Text style={s.actionHint}>Review and resolve submitted reports</Text></View><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.action} onPress={()=>router.push("/admin-promotions")}><View style={s.actionIcon}><Text style={s.actionGlyph}>✦</Text></View><View style={{flex:1}}><Text style={s.actionTitle}>Promotions & announcements</Text><Text style={s.actionHint}>Manage homepage banners and community notices</Text></View><Text style={s.arrow}>›</Text></Pressable>\n <Pressable style={s.action} onPress={()=>router.push("/moderation")}><View style={s.actionIcon}><Text style={s.actionGlyph}>⚑</Text></View><View style={{flex:1}}><Text style={s.actionTitle}>Moderation desk</Text><Text style={s.actionHint}>Review and resolve submitted reports</Text></View><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.action} onPress={()=>router.push("/messages")}><View style={s.actionIcon}><Text style={s.actionGlyph}>✉</Text></View><View style={{flex:1}}><Text style={s.actionTitle}>Admin messages</Text><Text style={s.actionHint}>Manage recipient conversations</Text></View><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.action} onPress={()=>router.push("/notifications")}><View style={s.actionIcon}><Text style={s.actionGlyph}>◉</Text></View><View style={{flex:1}}><Text style={s.actionTitle}>Notifications</Text><Text style={s.actionHint}>Review your platform updates</Text></View><Text style={s.arrow}>›</Text></Pressable>
  </ScrollView>;
