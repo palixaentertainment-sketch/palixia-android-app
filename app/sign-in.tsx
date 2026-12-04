@@ -8,6 +8,7 @@ WebBrowser.maybeCompleteAuthSession();
 
 function GoogleMark(){return <Text style={s.googleG}>G</Text>;}
 export default function SignIn(){
+ const router=useRouter();const params=useLocalSearchParams<{returnTo?:string}>();const returnTo=params.returnTo&&params.returnTo.startsWith("/")&&!params.returnTo.startsWith("//")?params.returnTo:"/(tabs)";
  const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [name,setName]=useState("");const [register,setRegister]=useState(false);const [busy,setBusy]=useState(false);
  async function submit(){
   if(!supabaseConfigured){Alert.alert("Connection needed","Palixia's Supabase public key is not configured in this build.");return;}
