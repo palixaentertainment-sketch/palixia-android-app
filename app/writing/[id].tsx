@@ -3,8 +3,8 @@ import {ActivityIndicator,Alert,Pressable,ScrollView,StyleSheet,Text,TextInput,V
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {RichEditor,RichToolbar,actions} from "react-native-pell-rich-editor";
 import {useLocalSearchParams,useRouter} from "expo-router";
-import {supabase} from "../lib/supabase";
-import {useAuth} from "../providers/AuthProvider";
+import {supabase} from "../../lib/supabase";
+import {useAuth} from "../../providers/AuthProvider";
 type Book={id:string;author_id:string;title:string;description:string|null;status:string;story_status:string;book_type?:string};
 type Chapter={id:string;chapter_number:number;title:string;content:string|null;status:string};
 const P="#6D28D9";
