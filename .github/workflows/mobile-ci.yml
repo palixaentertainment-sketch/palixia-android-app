@@ -1,0 +1,24 @@
+name: Mobile app checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npx tsc --noEmit
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://anuwewysvhxfsjksqexn.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: placeholder-public-key
+      - run: npx expo export --platform android
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: https://anuwewysvhxfsjksqexn.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: placeholder-public-key
