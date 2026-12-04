@@ -108,8 +108,12 @@ export default function ChapterReader() {
         if (!alive) return;
         setBookmarked(Boolean(mark.data));
         if (saved.data) {
-          setSavedProgress(saved.data.progress || 0);
-          if (saved.data.chapter_id === id) setChapterProgress(saved.data.progress || 0);
+          const bookPercent = saved.data.progress || 0;
+          setSavedProgress(bookPercent);
+          if (saved.data.chapter_id === id && available.length) {
+            const localPercent = Math.max(0, Math.min(100, Math.round((bookPercent / 100 * available.length - available.findIndex(item => item.id === id)) * 100)));
+            setChapterProgress(localPercent);
+          }
         }
       }
       setLoading(false);
@@ -157,15 +161,6 @@ export default function ChapterReader() {
     const max = Math.max(1, contentSize.height - layoutMeasurement.height);
     const value = Math.min(100, Math.max(0, Math.round(contentOffset.y / max * 100)));
     void persistProgress(value);
-  };
-
-  const restoreScroll = (contentHeight: number, viewportHeight: number) => {
-    if (restored.current || !chapter || !userId || chapterProgress <= 0 || chapterProgress >= 100) return;
-    const max = contentHeight - viewportHeight;
-    if (max > 0) {
-      restored.current = true;
-      scrollRef.current?.scrollTo({ y: max * chapterProgress / 100, animated: false });
-    }
   };
 
   async function toggleBookmark() {
@@ -219,7 +214,7 @@ export default function ChapterReader() {
       <Pressable onPress={toggleBookmark} style={s.bookmark}><Text style={s.bookmarkText}>{bookmarked ? "♥ Saved" : "♡ Save"}</Text></Pressable>
     </View>
     {showChapters && <View style={[s.chapterPanel, { backgroundColor: bg, borderColor: line }]}><View style={s.panelHeading}><Text style={[s.panelTitle, { color: fg }]}>Chapters</Text><Pressable onPress={() => setShowChapters(false)}><Text style={s.headerAction}>Close ×</Text></Pressable></View><ScrollView style={{ maxHeight: 260 }} nestedScrollEnabled>{chapters.map(item => <Pressable key={item.id} onPress={() => openChapter(item)} style={[s.chapterRow, { borderBottomColor: line }, item.id === chapter.id && s.chapterCurrent]}><Text style={[s.chapterNumber, { color: PURPLE }]}>{String(item.chapter_number).padStart(2, "0")}</Text><Text numberOfLines={1} style={[s.chapterRowTitle, { color: fg }]}>{item.title}</Text>{item.id === chapter.id && <Text style={s.readingNow}>READING</Text>}</Pressable>)}</ScrollView></View>}
-    <ScrollView ref={scrollRef} key={chapter.id} contentContainerStyle={s.readContent} onScroll={handleScroll} onScrollEndDrag={finishScroll} onMomentumScrollEnd={finishScroll} scrollEventThrottle={250} onContentSizeChange={(w, h) => { if (!restored.current && chapterProgress > 0 && chapterProgress < 100) scrollRef.current?.scrollTo({ y: Math.max(0, h - 650) * chapterProgress / 100, animated: false }); }}>
+    <ScrollView ref={scrollRef} key={chapter.id} contentContainerStyle={s.readContent} onScroll={handleScroll} onScrollEndDrag={finishScroll} onMomentumScrollEnd={finishScroll} scrollEventThrottle={250} onContentSizeChange={(w, h) => { if (!restored.current && userId && chapterProgress > 0 && chapterProgress < 100) { restored.current = true; scrollRef.current?.scrollTo({ y: Math.max(0, h - 650) * chapterProgress / 100, animated: false }); } }}>
       <Text style={s.eyebrow}>CHAPTER {chapter.chapter_number}</Text>
       <Text style={[s.chapterTitle, { color: fg }]}>{chapter.title}</Text>
       <View style={[s.rule, { backgroundColor: line }]} />
