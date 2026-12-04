@@ -35,8 +35,12 @@ jobs:
           distribution: temurin
           java-version: "17"
       - run: npm install
+      - name: Align native dependencies with Expo SDK
+        run: npx expo install --fix
+      - name: Check Expo dependencies
+        run: npx expo-doctor
       - name: Generate native Android project
-        run: npx expo prebuild --platform android --no-install --non-interactive
+        run: CI=1 npx expo prebuild --platform android --no-install
         env:
           EXPO_PUBLIC_SUPABASE_URL: https://anuwewysvhxfsjksqexn.supabase.co
           EXPO_PUBLIC_SUPABASE_ANON_KEY: placeholder-public-key
