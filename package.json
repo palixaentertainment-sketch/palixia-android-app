@@ -26,7 +26,8 @@
     "expo-font": "~14.0.12",
     "expo-web-browser": "~15.0.10",
     "react-native-pell-rich-editor": "^1.10.0",
-    "react-native-webview": "13.15.0"
+    "react-native-webview": "13.15.0",
+    "expo-splash-screen": "~0.30.11"
   },
   "devDependencies": {
     "@types/react": "~19.1.10",
