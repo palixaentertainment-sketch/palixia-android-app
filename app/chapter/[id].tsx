@@ -203,7 +203,7 @@ export default function ChapterReader() {
       </Pressable>
       <Pressable onPress={() => setDark(v => { saveSettings({ dark: !v }); return !v; })} style={s.headerSide}><Text style={s.headerAction}>{dark ? "Light" : "Dark"}</Text></Pressable>
     </View>
-    <View style={[s.progressTrack, { backgroundColor: line }]}><View style={[s.progressFill, { width: chapters.length ? overallProgress + "%" : chapterProgress + "%" }]} /></View>
+    <View style={[s.progressTrack, { backgroundColor: line }]}><View style={[s.progressFill, { width: `${chapters.length ? overallProgress : chapterProgress}%` as `${number}%` }]} /></View>
     <View style={[s.toolbar, { borderBottomColor: line }]}>
       <Pressable onPress={() => setFontSize(v => { const n = Math.max(15, v - 1); saveSettings({ fontSize: n }); return n; })} style={s.tool}><Text style={s.toolText}>A−</Text></Pressable>
       <Text style={[s.toolLabel, { color: muted }]}>{fontSize} pt</Text>
