@@ -7,7 +7,7 @@ import {useAuth} from "../../providers/AuthProvider";
 type Book={id:string;title:string;cover_url:string|null};
 type Saved={id:string;shelf:string|null;created_at:string;books:Book[]|Book|null};
 type Progress={book_id:string;chapter_id:string;progress:number;updated_at:string};
-type ProgressBook=Book&{progress:number;updated_at:string;chapter_id:string};
+type ProgressBook=Book&{book_id:string;progress:number;updated_at:string;chapter_id:string};
 
 const SHELVES=["Want to Read","Reading Now","Finished"];
 const PURPLE="#6D28D9";
