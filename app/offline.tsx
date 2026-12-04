@@ -1,0 +1,16 @@
+import {useCallback,useEffect,useState} from "react";
+import {Alert,Pressable,RefreshControl,ScrollView,StyleSheet,Text,View} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {useRouter} from "expo-router";
+type Cached={id:string;bookId:string;bookTitle:string;chapterNumber:number;title:string;content:string;cachedAt:string};
+const KEY="palixia-offline-chapters-v1",P="#6D28D9";
+export default function Offline(){const [items,setItems]=useState<Cached[]>([]);const router=useRouter();
+ const load=useCallback(async()=>{try{const raw=await AsyncStorage.getItem(KEY);setItems(raw?JSON.parse(raw):[]);}catch{setItems([]);}},[]);
+ useEffect(()=>{void load();},[load]);
+ async function remove(id:string){const next=items.filter(x=>x.id!==id);await AsyncStorage.setItem(KEY,JSON.stringify(next));setItems(next);}
+ return <ScrollView style={s.page} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={P}/>}>
+ <Text style={s.kicker}>READ ANYWHERE</Text><Text style={s.title}>Offline library</Text><Text style={s.sub}>Chapters you save for offline reading stay on this device and can be opened without a connection.</Text>
+ {!items.length?<View style={s.empty}><Text style={s.emptyTitle}>Your offline shelf is empty.</Text><Text style={s.sub}>Open a chapter while online and tap “Save offline” to keep it here.</Text><Pressable style={s.button} onPress={()=>router.push("/(tabs)/discover")}><Text style={s.buttonText}>Discover books</Text></Pressable></View>:items.map(item=><View key={item.id} style={s.item}><Text style={s.book}>{item.bookTitle}</Text><Text style={s.chapter}>Chapter {item.chapterNumber}: {item.title}</Text><Text style={s.date}>Saved {new Date(item.cachedAt).toLocaleDateString()}</Text><View style={s.actions}><Pressable style={s.button} onPress={()=>router.push({pathname:"/offline/read/[id]",params:{id:item.id}})}><Text style={s.buttonText}>Read offline</Text></Pressable><Pressable onPress={()=>Alert.alert("Remove download","Remove this saved chapter from this device?",[{text:"Cancel",style:"cancel"},{text:"Remove",style:"destructive",onPress:()=>remove(item.id)}])}><Text style={s.remove}>Remove</Text></Pressable></View></View>)}
+ </ScrollView>;
+}
+const s=StyleSheet.create({page:{flex:1,backgroundColor:"#F7F4FC"},content:{padding:18,paddingTop:25,paddingBottom:45},kicker:{fontSize:9,fontWeight:"900",letterSpacing:1.4,color:P},title:{fontSize:29,fontWeight:"900",color:"#24113F",marginTop:8},sub:{fontSize:12,lineHeight:19,color:"#746987",marginTop:8},empty:{padding:18,backgroundColor:"#fff",borderRadius:18,marginTop:24,borderWidth:1,borderColor:"#E9E1F1"},emptyTitle:{fontSize:17,fontWeight:"900",color:"#24113F"},item:{padding:16,backgroundColor:"#fff",borderRadius:17,marginTop:12,borderWidth:1,borderColor:"#E9E1F1"},book:{fontSize:10,fontWeight:"900",color:P},chapter:{fontSize:15,fontWeight:"900",color:"#24113F",marginTop:6},date:{fontSize:9,color:"#8B819F",marginTop:6},actions:{flexDirection:"row",alignItems:"center",gap:18,marginTop:13},button:{backgroundColor:P,paddingHorizontal:14,paddingVertical:11,borderRadius:12,alignSelf:"flex-start",marginTop:13},buttonText:{fontSize:11,fontWeight:"800",color:"#fff"},remove:{fontSize:11,fontWeight:"800",color:"#B42318"}});
