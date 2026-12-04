@@ -18,6 +18,8 @@ export default function Profile(){
  <Pressable style={s.row} onPress={()=>router.push("/info/roadmap")}><Text style={s.rowTitle}>Roadmap</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/info/help")}><Text style={s.rowTitle}>Help centre</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/info/about")}><Text style={s.rowTitle}>About Palixia</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/wrapped")}><Text style={s.rowTitle}>My 2026 reading year</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/policies")}><Text style={s.rowTitle}>Policies & guidelines</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/(tabs)/library")}><Text style={s.rowTitle}>My library</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/writing")}><Text style={s.rowTitle}>My Writing</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/earnings")}><Text style={s.rowTitle}>Author earnings</Text><Text style={s.arrow}>›</Text></Pressable>
