@@ -180,6 +180,20 @@ export default function ChapterReader() {
     }
   }
 
+  async function saveOffline() {
+    if (!chapter || !book) return;
+    try {
+      const key = "palixia-offline-chapters-v1";
+      const raw = await AsyncStorage.getItem(key);
+      const existing = raw ? JSON.parse(raw) : [];
+      const next = [{ id: chapter.id, bookId: book.id, bookTitle: book.title, chapterNumber: chapter.chapter_number, title: chapter.title, content: chapter.content || "", cachedAt: new Date().toISOString() }, ...existing.filter((item: any) => item.id !== chapter.id)];
+      await AsyncStorage.setItem(key, JSON.stringify(next));
+      Alert.alert("Saved for offline reading", "This chapter is now available in your Offline library.");
+    } catch {
+      Alert.alert("Could not save chapter", "Please check your device storage and try again.");
+    }
+  }
+
   function openChapter(item: Chapter) {
     setShowChapters(false);
     router.replace({ pathname: "/chapter/[id]", params: { id: item.id } });
@@ -211,7 +225,7 @@ export default function ChapterReader() {
       <View style={s.toolDivider} />
       <Pressable onPress={() => setLineHeight(v => { const n = v === 1.55 ? 1.8 : v === 1.8 ? 2 : 1.55; saveSettings({ lineHeight: n }); return n; })} style={s.tool}><Text style={s.toolText}>Spacing</Text></Pressable>
       <View style={{ flex: 1 }} />
-      <Pressable onPress={toggleBookmark} style={s.bookmark}><Text style={s.bookmarkText}>{bookmarked ? "♥ Saved" : "♡ Save"}</Text></Pressable>
+      <Pressable onPress={saveOffline} style={s.bookmark}><Text style={s.bookmarkText}>↓ Offline</Text></Pressable><Pressable onPress={toggleBookmark} style={s.bookmark}><Text style={s.bookmarkText}>{bookmarked ? "♥ Saved" : "♡ Save"}</Text></Pressable>
     </View>
     {showChapters && <View style={[s.chapterPanel, { backgroundColor: bg, borderColor: line }]}><View style={s.panelHeading}><Text style={[s.panelTitle, { color: fg }]}>Chapters</Text><Pressable onPress={() => setShowChapters(false)}><Text style={s.headerAction}>Close ×</Text></Pressable></View><ScrollView style={{ maxHeight: 260 }} nestedScrollEnabled>{chapters.map(item => <Pressable key={item.id} onPress={() => openChapter(item)} style={[s.chapterRow, { borderBottomColor: line }, item.id === chapter.id && s.chapterCurrent]}><Text style={[s.chapterNumber, { color: PURPLE }]}>{String(item.chapter_number).padStart(2, "0")}</Text><Text numberOfLines={1} style={[s.chapterRowTitle, { color: fg }]}>{item.title}</Text>{item.id === chapter.id && <Text style={s.readingNow}>READING</Text>}</Pressable>)}</ScrollView></View>}
     <ScrollView ref={scrollRef} key={chapter.id} contentContainerStyle={s.readContent} onScroll={handleScroll} onScrollEndDrag={finishScroll} onMomentumScrollEnd={finishScroll} scrollEventThrottle={250} onContentSizeChange={(w, h) => { if (!restored.current && userId && chapterProgress > 0 && chapterProgress < 100) { restored.current = true; scrollRef.current?.scrollTo({ y: Math.max(0, h - 650) * chapterProgress / 100, animated: false }); } }}>
