@@ -31,5 +31,8 @@
   "devDependencies": {
     "@types/react": "~19.1.10",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "@radix-ui/react-use-is-hydrated": "0.1.3"
   }
 }

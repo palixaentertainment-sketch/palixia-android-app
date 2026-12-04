@@ -7,14 +7,34 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "icon": "./assets/palixia-icon.png",
     "plugins": [
       "expo-router",
-      ["expo-notifications", {"color":"#6D28D9","defaultChannel":"palixia-updates"}]
+      [
+        "expo-notifications",
+        {
+          "color": "#6D28D9",
+          "defaultChannel": "palixia-updates"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/palixia-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "backgroundColor": "#FFFFFF"
+          }
+        }
+      ]
     ],
     "android": {
       "package": "com.palixia.app",
       "adaptiveIcon": {
-        "backgroundColor": "#24113F"
+        "foregroundImage": "./assets/palixia-icon.png",
+        "backgroundColor": "#FFFFFF"
       }
     },
     "experiments": {
