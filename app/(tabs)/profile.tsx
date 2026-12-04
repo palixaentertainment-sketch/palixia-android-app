@@ -23,6 +23,7 @@ export default function Profile(){
  <Pressable style={s.row} onPress={()=>router.push("/earnings")}><Text style={s.rowTitle}>Author earnings</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/sparks")}><Text style={s.rowTitle}>Sparks wallet</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/(tabs)/discover")}><Text style={s.rowTitle}>Discover stories</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/authors")}><Text style={s.rowTitle}>Browse authors</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/(tabs)/community")}><Text style={s.rowTitle}>Community</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.signOut} onPress={()=>Alert.alert("Sign out","Are you sure you want to sign out?",[{text:"Cancel",style:"cancel"},{text:"Sign out",style:"destructive",onPress:logout}])}><Text style={s.signOutText}>Sign out</Text></Pressable>
  </>}
