@@ -4,7 +4,7 @@ import {ActivityIndicator,Image,Pressable,RefreshControl,ScrollView,StyleSheet,T
 import {supabase} from "../../lib/supabase";
 import {useAuth} from "../../providers/AuthProvider";
 
-type Book={id:string;title:string;cover_url:string|null;author_name:string|null;genre_name:string|null;chapter_count:number|null;description?:string|null;story_status?:string|null};
+type Book={id:string;title:string;cover_url:string|null;author_name:string|null;genre_name:string|null;chapter_count:number|null;description?:string|null;story_status?:string|null;progress?:number|null};
 function Shelf({title,subtitle,books,onBook}:{title:string;subtitle?:string;books:Book[];onBook:(id:string)=>void}){
   if(!books.length)return null;
   return <View style={s.shelfSection}>
@@ -20,11 +20,11 @@ function Shelf({title,subtitle,books,onBook}:{title:string;subtitle?:string;book
 }
 export default function Home(){
   const router=useRouter();const {session}=useAuth();
-  const [featured,setFeatured]=useState<Book[]>([]);const [newest,setNewest]=useState<Book[]>([]);const [completed,setCompleted]=useState<Book[]>([]);
+  const [featured,setFeatured]=useState<Book[]>([]);const [newest,setNewest]=useState<Book[]>([]);const [trending,setTrending]=useState<Book[]>([]);const [completed,setCompleted]=useState<Book[]>([]);const [continueReading,setContinueReading]=useState<Book[]>([]);
   const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);
   const load=useCallback(async()=>{
     const fields="id,title,cover_url,author_name,genre_name,chapter_count,description,story_status";
-    const [f,n,c]=await Promise.all([
+    const [f,n,t,c]=await Promise.all([
       supabase.from("book_cards").select(fields).eq("book_type","text").eq("featured",true).order("created_at",{ascending:false}).limit(8),
       supabase.from("book_cards").select(fields).eq("book_type","text").order("created_at",{ascending:false}).limit(12),
       supabase.from("book_cards").select(fields).eq("book_type","text").eq("story_status","completed").order("created_at",{ascending:false}).limit(8)
@@ -51,7 +51,7 @@ export default function Home(){
       <Shelf title="Featured on Palixia" subtitle="Stories selected by the Palixia team." books={featured} onBook={open}/>
       <Shelf title="New stories" subtitle="Recent releases from independent writers." books={newest} onBook={open}/>
       <Shelf title="Completed stories" subtitle="Enjoy a story from beginning to end." books={completed} onBook={open}/>
-      {!featured.length&&!newest.length&&!completed.length&&<View style={s.empty}><Text style={s.emptyTitle}>Your next story is waiting.</Text><Text style={s.sectionSub}>Explore Palixia to find independent stories and new voices.</Text><Pressable onPress={()=>router.push("/discover")} style={s.primary}><Text style={s.primaryText}>Discover stories</Text></Pressable></View>}
+      {!featured.length&&!newest.length&&!trending.length&&!completed.length&&!continueReading.length&&<View style={s.empty}><Text style={s.emptyTitle}>Your next story is waiting.</Text><Text style={s.sectionSub}>Explore Palixia to find independent stories and new voices.</Text><Pressable onPress={()=>router.push("/discover")} style={s.primary}><Text style={s.primaryText}>Discover stories</Text></Pressable></View>}
     </>}
     <View style={s.footer}><Text style={s.footerBrand}>palixia</Text><Text style={s.footerText}>A home for independent stories.</Text><Text style={s.footerFine}>Read · Publish · Connect</Text></View>
   </ScrollView>;
