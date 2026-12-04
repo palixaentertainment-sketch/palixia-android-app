@@ -64,13 +64,20 @@ export default function Library() {
   useEffect(() => { void load(); }, [load]);
 
   const savedBook = (item: Saved) => Array.isArray(item.books) ? item.books[0] : item.books;
-  const savedIds = new Set(saved.map(x => savedBook(x)?.id).filter(Boolean));
-  const readIds = new Set(progress.map(x => x.book_id));
   const rows = tab === "Want to Read"
     ? saved.filter(x => (x.shelf || "Want to Read") === "Want to Read")
-    : tab === "Reading Now"
-      ? progress.filter(x => x.progress > 0 && x.progress < 100).map(x => ({ book_id: x.book_id, progress: x.progress, chapter_id: x.chapter_id }))
-      : progress.filter(x => x.progress >= 100).map(x => ({ book_id: x.book_id, progress: x.progress, chapter_id: x.chapter_id }));
+    : (() => {
+        const fromSaved = saved.filter(x => x.shelf === tab).map(x => {
+          const bookId = savedBook(x)?.id || "";
+          const read = progress.find(p => p.book_id === bookId);
+          return { book_id: bookId, progress: read?.progress ?? (tab === "Finished" ? 100 : 0), chapter_id: read?.chapter_id };
+        });
+        const fromProgress = progress.filter(x => tab === "Reading Now" ? x.progress > 0 && x.progress < 100 : x.progress >= 100)
+          .map(x => ({ book_id: x.book_id, progress: x.progress, chapter_id: x.chapter_id }));
+        const merged = new Map<string, { book_id: string; progress: number; chapter_id?: string }>();
+        [...fromSaved, ...fromProgress].forEach(x => { if (x.book_id) merged.set(x.book_id, x); });
+        return Array.from(merged.values());
+      })();
 
   async function changeShelf(bookId: string, shelf: Tab) {
     if (!session?.user.id) return;
@@ -124,7 +131,7 @@ export default function Library() {
                   <Pressable onPress={() => openBook(bookId)}><Text numberOfLines={2} style={s.book}>{book.title}</Text><Text numberOfLines={1} style={s.author}>{book.author_name || "Independent author"}</Text></Pressable>
                   {tab !== "Want to Read" && <><View style={s.track}><View style={[s.fill, { width: Math.min(100, percent) + "%" }]} /></View><Text style={s.percent}>{Math.round(percent)}% complete</Text></>}
                   <View style={s.actions}>
-                    {tab === "Want to Read" ? <Pressable disabled={busy === bookId} onPress={() => changeShelf(bookId, "Reading Now")}><Text style={s.action}>Start reading →</Text></Pressable> : <Pressable disabled={!chapterId} onPress={() => chapterId && openProgress(bookId, chapterId)}><Text style={s.action}>Continue →</Text></Pressable>}
+                    {tab === "Want to Read" ? <Pressable onPress={() => openBook(bookId)}><Text style={s.action}>Open book →</Text></Pressable> : <Pressable onPress={() => chapterId ? openProgress(bookId, chapterId) : openBook(bookId)}><Text style={s.action}>{chapterId ? "Continue →" : "Open book →"}</Text></Pressable>}
                     <Pressable disabled={busy === bookId} onPress={() => tab === "Want to Read" ? removeSaved(bookId) : changeShelf(bookId, tab === "Reading Now" ? "Finished" : "Reading Now")}><Text style={s.mutedAction}>{tab === "Want to Read" ? "Remove" : tab === "Reading Now" ? "Mark finished" : "Move back"}</Text></Pressable>
                   </View>
                 </View>
