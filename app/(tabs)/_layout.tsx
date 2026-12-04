@@ -4,11 +4,11 @@ import {Ionicons} from "@expo/vector-icons";
 export default function TabLayout(){
   return <Tabs screenOptions={{
     headerShown:false,
-    sceneStyle:{backgroundColor:"#FFFFFF"},
-    tabBarStyle:{backgroundColor:"#FFFFFF",borderTopColor:"#E7DEFA",height:64,paddingTop:7,paddingBottom:7,elevation:8},
-    tabBarActiveTintColor:"#6D28D9",
-    tabBarInactiveTintColor:"#655B80",
-    tabBarLabelStyle:{fontSize:10,fontWeight:"600"}
+    sceneStyle:{backgroundColor:"#F7F4FC"},
+    tabBarStyle:{backgroundColor:"#24113F",borderTopColor:"#3D285B",height:70,paddingTop:9,paddingBottom:9,elevation:14,borderTopWidth:0},
+    tabBarActiveTintColor:"#DCCBFA",
+    tabBarInactiveTintColor:"#A99ABF",
+    tabBarLabelStyle:{fontSize:10,fontWeight:"700"}
   }}>
     <Tabs.Screen name="index" options={{title:"Home",tabBarIcon:({color,size})=><Ionicons name="home-outline" color={color} size={size}/>}}/>
     <Tabs.Screen name="discover" options={{title:"Discover",tabBarIcon:({color,size})=><Ionicons name="search-outline" color={color} size={size}/>}}/>
