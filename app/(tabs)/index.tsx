@@ -19,7 +19,14 @@ function Shelf({title,subtitle,books,onBook}:{title:string;subtitle?:string;book
   </View>;
 }
 export default function Home(){
-  const router=useRouter();const {session}=useAuth();const {width}=useWindowDimensions();\n  const bannerRef=useRef<ScrollView>(null);const [activeBanner,setActiveBanner]=useState(0);const bannerWidth=width-32;\n  const banners=[\n    {eyebrow:"PALIXIA",title:"Every story deserves a reader.",body:"Discover original stories and find your next favourite.",action:"Explore stories",background:"#2E1065",accent:"#8B5CF6",route:"/discover"},\n    {eyebrow:"FOR WRITERS",title:"Your story belongs here.",body:"Publish for free and reach readers around the world.",action:"Start publishing",background:"#5B21B6",accent:"#C4B0F5",route:session?"/profile":"/sign-in"},\n    {eyebrow:"SUPPORT INDIE WRITERS",title:"Help a story go further.",body:"Send Sparks to support the writers whose work you love.",action:"Discover writers",background:"#3B176D",accent:"#A78BFA",route:"/discover"}\n  ];\n  useEffect(()=>{const timer=setInterval(()=>{setActiveBanner(current=>{const next=(current+1)%banners.length;bannerRef.current?.scrollTo({x:next*bannerWidth,animated:true});return next;});},5000);return()=>clearInterval(timer);},[bannerWidth]);
+  const router=useRouter();const {session}=useAuth();const {width}=useWindowDimensions();
+  const bannerRef=useRef<ScrollView>(null);const [activeBanner,setActiveBanner]=useState(0);const bannerWidth=width-32;
+  const banners=[
+    {eyebrow:"PALIXIA",title:"Every story deserves a reader.",body:"Discover original stories and find your next favourite.",action:"Explore stories",background:"#2E1065",accent:"#8B5CF6",route:"/discover"},
+    {eyebrow:"FOR WRITERS",title:"Your story belongs here.",body:"Publish for free and reach readers around the world.",action:"Start publishing",background:"#5B21B6",accent:"#C4B0F5",route:session?"/profile":"/sign-in"},
+    {eyebrow:"SUPPORT INDIE WRITERS",title:"Help a story go further.",body:"Send Sparks to support the writers whose work you love.",action:"Discover writers",background:"#3B176D",accent:"#A78BFA",route:"/discover"}
+  ];
+  useEffect(()=>{const timer=setInterval(()=>{setActiveBanner(current=>{const next=(current+1)%banners.length;bannerRef.current?.scrollTo({x:next*bannerWidth,animated:true});return next;});},5000);return()=>clearInterval(timer);},[bannerWidth]);
   const [featured,setFeatured]=useState<Book[]>([]);const [newest,setNewest]=useState<Book[]>([]);const [trending,setTrending]=useState<Book[]>([]);const [completed,setCompleted]=useState<Book[]>([]);const [continueReading,setContinueReading]=useState<Book[]>([]);
   const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);
   const load=useCallback(async()=>{
@@ -58,7 +65,9 @@ export default function Home(){
       <View style={s.bannerDots}>{banners.map((banner,index)=><View key={banner.title} style={[s.bannerDot,index===activeBanner&&s.bannerDotActive]}/>)}</View>
     </View>
     {loading?<ActivityIndicator color="#6D28D9" style={{marginTop:36}}/>:<>
-      <Shelf title="Pick up where you left off" subtitle="Continue reading from your saved progress." books={continueReading} onBook={open}/>\n      <Shelf title="Featured on Palixia" subtitle="Stories selected by the Palixia team." books={featured} onBook={open}/>\n      <Shelf title="Trending now" subtitle="Stories readers are spending time with." books={trending} onBook={open}/>
+      <Shelf title="Pick up where you left off" subtitle="Continue reading from your saved progress." books={continueReading} onBook={open}/>
+      <Shelf title="Featured on Palixia" subtitle="Stories selected by the Palixia team." books={featured} onBook={open}/>
+      <Shelf title="Trending now" subtitle="Stories readers are spending time with." books={trending} onBook={open}/>
       <Shelf title="New stories" subtitle="Recent releases from independent writers." books={newest} onBook={open}/>
       <Shelf title="Completed stories" subtitle="Enjoy a story from beginning to end." books={completed} onBook={open}/>
       {!featured.length&&!newest.length&&!trending.length&&!completed.length&&!continueReading.length&&<View style={s.empty}><Text style={s.emptyTitle}>Your next story is waiting.</Text><Text style={s.sectionSub}>Explore Palixia to find independent stories and new voices.</Text><Pressable onPress={()=>router.push("/discover")} style={s.primary}><Text style={s.primaryText}>Discover stories</Text></Pressable></View>}
