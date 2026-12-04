@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Palixia",
+    "slug": "palixia",
+    "scheme": "palixia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "plugins": ["expo-router"],
+    "android": {
+      "package": "com.palixia.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#24113F"
+      }
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
