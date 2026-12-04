@@ -1,5 +1,63 @@
-import {useEffect,useState} from "react";import {useRouter} from "expo-router";import {Pressable} from "react-native";import {ActivityIndicator,FlatList,Image,RefreshControl,ScrollView,StyleSheet,Text,View} from "react-native";import {supabase} from "../../lib/supabase";
-type Book={id:string;title:string;cover_url:string|null;author_name:string|null;genre_name:string|null;chapter_count:number|null};
-export default function Home(){const router=useRouter();const [books,setBooks]=useState<Book[]>([]);const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);async function load(){const {data,error}=await supabase.from("book_cards").select("id,title,cover_url,author_name,genre_name,chapter_count").order("created_at",{ascending:false}).limit(30);if(!error&&data)setBooks(data as Book[]);setLoading(false);setRefreshing(false);}useEffect(()=>{load();},[]);
-return <ScrollView style={s.screen} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={refreshing} tintColor="#C9A7FF" onRefresh={()=>{setRefreshing(true);load();}}/>}><View style={s.top}><View><Text style={s.brand}>palixia</Text><Text style={s.eyebrow}>A HOME FOR INDEPENDENT STORIES</Text></View><Text style={s.avatar}>P</Text></View><View style={s.hero}><Text style={s.kicker}>YOUR NEXT READ STARTS HERE</Text><Text style={s.heroTitle}>Find a story{ "\n" }that stays with you.</Text><Text style={s.heroBody}>Discover original fiction from independent writers.</Text></View><Text style={s.heading}>Recently published</Text>{loading?<ActivityIndicator color="#C9A7FF" style={{marginTop:28}}/>:books.length===0?<Text style={s.empty}>No published books to show right now.</Text>:<FlatList data={books} scrollEnabled={false} numColumns={2} columnWrapperStyle={{gap:14}} contentContainerStyle={{gap:18}} keyExtractor={b=>b.id} renderItem={({item})=><Pressable onPress={()=>router.push({pathname:"/book/[id]",params:{id:item.id}})} style={s.book}>{item.cover_url?<Image source={{uri:item.cover_url}} style={s.cover}/>:<View style={[s.cover,s.blank]}><Text style={s.p}>P</Text></View>}<Text numberOfLines={2} style={s.bookTitle}>{item.title}</Text><Text style={s.author}>{item.author_name||"Palixia writer"}</Text><Text style={s.genre}>{item.genre_name||"STORY"} · {item.chapter_count??0} CHAPTERS</Text></Pressable>}/>}</ScrollView>}
-const s=StyleSheet.create({screen:{flex:1,backgroundColor:"#10091B"},content:{padding:20,paddingBottom:36},top:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:24},brand:{color:"#D4B6FF",fontSize:32,fontWeight:"900"},eyebrow:{color:"#8D809B",fontSize:9,letterSpacing:1.4,marginTop:2},avatar:{width:40,height:40,borderRadius:20,backgroundColor:"#35234B",color:"#D4B6FF",textAlign:"center",textAlignVertical:"center",fontWeight:"800",fontSize:17},hero:{backgroundColor:"#2A1940",borderRadius:22,padding:22,borderWidth:1,borderColor:"#49315F",marginBottom:28},kicker:{color:"#D4B6FF",fontSize:9,fontWeight:"800",letterSpacing:1.6},heroTitle:{color:"#FFF",fontSize:30,fontWeight:"800",lineHeight:36,marginTop:12},heroBody:{color:"#C4B8D1",fontSize:13,lineHeight:20,marginTop:10},heading:{color:"#FFF",fontSize:19,fontWeight:"800",marginBottom:16},book:{flex:1,minWidth:0},cover:{width:"100%",height:205,borderRadius:12,backgroundColor:"#2C1D3B"},blank:{alignItems:"center",justifyContent:"center",backgroundColor:"#332246"},p:{color:"#C9A7FF",fontSize:48,fontWeight:"900"},bookTitle:{color:"#FFF",fontWeight:"700",fontSize:14,marginTop:9},author:{color:"#B9AFC4",fontSize:12,marginTop:4},genre:{color:"#8D7D9D",fontSize:9,marginTop:7},empty:{color:"#B8AFC4",marginTop:20}});
+import {useCallback,useEffect,useState} from "react";
+import {useRouter} from "expo-router";
+import {ActivityIndicator,Image,Pressable,RefreshControl,ScrollView,StyleSheet,Text,View} from "react-native";
+import {supabase} from "../../lib/supabase";
+import {useAuth} from "../../providers/AuthProvider";
+
+type Book={id:string;title:string;cover_url:string|null;author_name:string|null;genre_name:string|null;chapter_count:number|null;description?:string|null;story_status?:string|null};
+function Shelf({title,subtitle,books,onBook}:{title:string;subtitle?:string;books:Book[];onBook:(id:string)=>void}){
+  if(!books.length)return null;
+  return <View style={s.shelfSection}>
+    <View style={s.sectionHead}><View style={{flex:1}}><Text style={s.sectionTitle}>{title}</Text>{!!subtitle&&<Text style={s.sectionSub}>{subtitle}</Text>}</View><Text style={s.seeAll}>See all</Text></View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.shelf}>
+      {books.map(b=><Pressable key={b.id} onPress={()=>onBook(b.id)} style={s.book}>
+        {b.cover_url?<Image source={{uri:b.cover_url}} style={s.cover}/>:<View style={[s.cover,s.coverBlank]}><Text style={s.coverMark}>P</Text><Text style={s.coverBlankTitle}>{b.title}</Text></View>}
+        <Text numberOfLines={2} style={s.bookTitle}>{b.title}</Text>
+        <Text numberOfLines={1} style={s.author}>{b.author_name||"Independent author"}</Text>
+      </Pressable>)}
+    </ScrollView>
+  </View>;
+}
+export default function Home(){
+  const router=useRouter();const {session}=useAuth();
+  const [featured,setFeatured]=useState<Book[]>([]);const [newest,setNewest]=useState<Book[]>([]);const [completed,setCompleted]=useState<Book[]>([]);
+  const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);
+  const load=useCallback(async()=>{
+    const fields="id,title,cover_url,author_name,genre_name,chapter_count,description,story_status";
+    const [f,n,c]=await Promise.all([
+      supabase.from("book_cards").select(fields).eq("book_type","text").eq("featured",true).order("created_at",{ascending:false}).limit(8),
+      supabase.from("book_cards").select(fields).eq("book_type","text").order("created_at",{ascending:false}).limit(12),
+      supabase.from("book_cards").select(fields).eq("book_type","text").eq("story_status","completed").order("created_at",{ascending:false}).limit(8)
+    ]);
+    setFeatured(f.data||[]);setNewest(n.data||[]);setCompleted(c.data||[]);
+    setLoading(false);setRefreshing(false);
+  },[]);
+  useEffect(()=>{load();},[load]);
+  function open(id:string){router.push({pathname:"/book/[id]",params:{id}});}
+  return <ScrollView style={s.screen} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={refreshing} tintColor="#6D28D9" onRefresh={()=>{setRefreshing(true);load();}}/>}>
+    <View style={s.header}><View><Text style={s.brand}>palixia</Text><Text style={s.tagline}>READ · PUBLISH · CONNECT</Text></View><Pressable onPress={()=>router.push("/profile")} style={s.profileButton}><Text style={s.profileLetter}>{session?.user.email?.[0]?.toUpperCase()||"P"}</Text></Pressable></View>
+    <View style={s.hero}>
+      <Text style={s.eyebrow}>A HOME FOR INDEPENDENT STORIES</Text>
+      <Text style={s.heroTitle}>Every story deserves a reader.</Text>
+      <Text style={s.heroBody}>Discover original stories from independent authors around the world. Find new voices, explore different worlds, and share stories of your own.</Text>
+      <View style={s.heroActions}>
+        <Pressable onPress={()=>router.push("/discover")} style={s.primary}><Text style={s.primaryText}>Explore stories</Text></Pressable>
+        <Pressable onPress={()=>router.push(session?"/profile":"/sign-in")} style={s.secondary}><Text style={s.secondaryText}>Publish your story</Text></Pressable>
+      </View>
+      <Text style={s.freeNote}>Read for free. Publish for free. Earn through reader support.</Text>
+      <View style={s.heroDecoration}><View style={s.heroCircle}/><Text style={s.heroSpark}>✦</Text></View>
+    </View>
+    {loading?<ActivityIndicator color="#6D28D9" style={{marginTop:36}}/>:<>
+      <Shelf title="Featured on Palixia" subtitle="Stories selected by the Palixia team." books={featured} onBook={open}/>
+      <Shelf title="New stories" subtitle="Recent releases from independent writers." books={newest} onBook={open}/>
+      <Shelf title="Completed stories" subtitle="Enjoy a story from beginning to end." books={completed} onBook={open}/>
+      {!featured.length&&!newest.length&&!completed.length&&<View style={s.empty}><Text style={s.emptyTitle}>Your next story is waiting.</Text><Text style={s.sectionSub}>Explore Palixia to find independent stories and new voices.</Text><Pressable onPress={()=>router.push("/discover")} style={s.primary}><Text style={s.primaryText}>Discover stories</Text></Pressable></View>}
+    </>}
+    <View style={s.footer}><Text style={s.footerBrand}>palixia</Text><Text style={s.footerText}>A home for independent stories.</Text><Text style={s.footerFine}>Read · Publish · Connect</Text></View>
+  </ScrollView>;
+}
+const s=StyleSheet.create({
+screen:{flex:1,backgroundColor:"#FFFFFF"},content:{paddingBottom:30},header:{paddingHorizontal:18,paddingTop:16,paddingBottom:14,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:"#E7DEFA"},brand:{fontSize:29,fontWeight:"900",letterSpacing:-1.5,color:"#2E1065"},tagline:{fontSize:8.5,letterSpacing:1.6,color:"#655B80",marginTop:1,fontWeight:"700"},profileButton:{width:38,height:38,borderRadius:20,backgroundColor:"#F1EBFC",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#E7DEFA"},profileLetter:{fontSize:15,fontWeight:"800",color:"#6D28D9"},
+hero:{margin:16,padding:21,borderRadius:10,backgroundColor:"#F5F0FF",borderWidth:1,borderColor:"#E7DEFA",overflow:"hidden"},eyebrow:{fontSize:9,fontWeight:"800",letterSpacing:1.5,color:"#6D28D9"},heroTitle:{fontSize:31,lineHeight:36,fontWeight:"900",letterSpacing:-.8,color:"#1B1033",marginTop:13,maxWidth:310},heroBody:{fontSize:14,lineHeight:21,color:"#655B80",marginTop:12,maxWidth:360},heroActions:{flexDirection:"row",gap:9,flexWrap:"wrap",marginTop:18},primary:{backgroundColor:"#6D28D9",paddingHorizontal:16,paddingVertical:12,borderRadius:6,alignItems:"center",justifyContent:"center"},primaryText:{color:"#FFFFFF",fontWeight:"700",fontSize:13},secondary:{paddingHorizontal:15,paddingVertical:11,borderRadius:6,borderWidth:1,borderColor:"#C4B0F5",justifyContent:"center"},secondaryText:{color:"#2E1065",fontSize:13,fontWeight:"700"},freeNote:{color:"#655B80",fontSize:10,marginTop:15},heroDecoration:{position:"absolute",right:-45,bottom:-70,width:170,height:170},heroCircle:{width:170,height:170,borderRadius:90,backgroundColor:"#C4B0F5",opacity:.25},heroSpark:{position:"absolute",top:22,left:28,fontSize:36,color:"#6D28D9"},
+shelfSection:{marginTop:20},sectionHead:{paddingHorizontal:18,flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:12},sectionTitle:{fontSize:20,fontWeight:"800",color:"#1B1033",letterSpacing:-.3},sectionSub:{fontSize:11,color:"#655B80",marginTop:3},seeAll:{fontSize:11,fontWeight:"700",color:"#6D28D9"},shelf:{paddingHorizontal:18,gap:12,paddingBottom:4},book:{width:116},cover:{width:116,height:174,borderRadius:5,backgroundColor:"#F1EBFC"},coverBlank:{alignItems:"center",justifyContent:"center",padding:10,backgroundColor:"#2E1065"},coverMark:{fontSize:30,color:"#C4B0F5",fontWeight:"900"},coverBlankTitle:{color:"#FFFFFF",fontSize:12,fontWeight:"800",textAlign:"center",marginTop:8},bookTitle:{fontSize:12,fontWeight:"700",lineHeight:16,color:"#1B1033",marginTop:7},author:{fontSize:10,color:"#655B80",marginTop:3},empty:{margin:18,padding:20,backgroundColor:"#FAF8FF",borderRadius:8,borderWidth:1,borderColor:"#E7DEFA",gap:12},emptyTitle:{fontSize:19,fontWeight:"800",color:"#1B1033"},footer:{marginTop:36,padding:20,borderTopWidth:1,borderTopColor:"#E7DEFA",backgroundColor:"#FAF8FF"},footerBrand:{fontSize:24,fontWeight:"900",color:"#2E1065"},footerText:{fontSize:12,color:"#655B80",marginTop:5},footerFine:{fontSize:9,color:"#6D28D9",letterSpacing:1.5,marginTop:10}
+});
