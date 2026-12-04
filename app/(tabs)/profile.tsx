@@ -9,6 +9,7 @@ export default function Profile(){
  {!session?<View style={s.card}><Text style={s.cardTitle}>Welcome to Palixia.</Text><Text style={s.note}>Sign in or create an account to save books, follow writers and join the community.</Text><Pressable style={s.primary} onPress={()=>router.push("/sign-in")}><Text style={s.primaryText}>Log in or sign up</Text></Pressable></View>:<>
  <View style={s.profileCard}><View style={s.avatar}><Text style={s.avatarText}>{email[0]?.toUpperCase()||"P"}</Text></View><Text style={s.email}>{email}</Text><Text style={s.note}>Your Palixia account is connected to this app.</Text></View>
  <Text style={s.section}>Your account</Text>
+ <Pressable style={s.row} onPress={()=>router.push("/notifications")}><Text style={s.rowTitle}>Notifications</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/(tabs)/library")}><Text style={s.rowTitle}>My library</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/writing")}><Text style={s.rowTitle}>My Writing</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/earnings")}><Text style={s.rowTitle}>Author earnings</Text><Text style={s.arrow}>›</Text></Pressable>
