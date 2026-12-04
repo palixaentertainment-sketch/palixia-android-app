@@ -3,6 +3,7 @@ import {useRouter} from "expo-router";
 import {ActivityIndicator,Image,Pressable,RefreshControl,ScrollView,StyleSheet,Text,View,useWindowDimensions} from "react-native";
 import {supabase} from "../../lib/supabase";
 import {useAuth} from "../../providers/AuthProvider";
+import {Ionicons} from "@expo/vector-icons";
 
 type Book={id:string;title:string;cover_url:string|null;author_name:string|null;genre_name:string|null;chapter_count:number|null;description?:string|null;story_status?:string|null;progress?:number|null};
 function Shelf({title,subtitle,books,onBook}:{title:string;subtitle?:string;books:Book[];onBook:(id:string)=>void}){
@@ -28,7 +29,7 @@ export default function Home(){
   ];
   useEffect(()=>{const timer=setInterval(()=>{setActiveBanner(current=>{const next=(current+1)%banners.length;bannerRef.current?.scrollTo({x:next*bannerWidth,animated:true});return next;});},5000);return()=>clearInterval(timer);},[bannerWidth]);
   const [featured,setFeatured]=useState<Book[]>([]);const [newest,setNewest]=useState<Book[]>([]);const [trending,setTrending]=useState<Book[]>([]);const [completed,setCompleted]=useState<Book[]>([]);const [continueReading,setContinueReading]=useState<Book[]>([]);
-  const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);
+  const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);const [unreadNotifications,setUnreadNotifications]=useState(0);
   const load=useCallback(async()=>{
     const fields="id,title,cover_url,author_name,genre_name,chapter_count,description,story_status";
     const [f,n,t,c]=await Promise.all([
@@ -50,9 +51,22 @@ export default function Home(){
     setLoading(false);setRefreshing(false);
   },[session?.user.id]);
   useEffect(()=>{load();},[load]);
+  const refreshUnread=useCallback(async()=>{
+    if(!session?.user.id){setUnreadNotifications(0);return;}
+    const result=await supabase.from("notifications").select("id",{count:"exact",head:true}).eq("recipient_id",session.user.id).is("read_at",null);
+    if(!result.error)setUnreadNotifications(result.count||0);
+  },[session?.user.id]);
+  useEffect(()=>{
+    void refreshUnread();
+    if(!session?.user.id)return;
+    const channel=supabase.channel("home-notification-count-"+session.user.id)
+      .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+session.user.id},()=>{void refreshUnread();})
+      .subscribe();
+    return()=>{void supabase.removeChannel(channel);};
+  },[session?.user.id,refreshUnread]);
   function open(id:string){router.push({pathname:"/book/[id]",params:{id}});}
   return <ScrollView style={s.screen} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={refreshing} tintColor="#6D28D9" onRefresh={()=>{setRefreshing(true);load();}}/>}>
-    <View style={s.header}><View><Text style={s.brand}>palixia</Text><Text style={s.tagline}>READ · PUBLISH · CONNECT</Text></View><Pressable onPress={()=>router.push("/profile")} style={s.profileButton}><Text style={s.profileLetter}>{session?.user.email?.[0]?.toUpperCase()||"P"}</Text></Pressable></View>
+    <View style={s.header}><View><Text style={s.brand}>palixia</Text><Text style={s.tagline}>READ · PUBLISH · CONNECT</Text></View><View style={s.headerActions}><Pressable accessibilityRole="button" accessibilityLabel={unreadNotifications?`Notifications, ${unreadNotifications} unread`:"Notifications"} onPress={()=>router.push("/notifications")} style={s.notificationButton}><Ionicons name="notifications-outline" size={21} color="#35106F"/>{unreadNotifications>0&&<View style={s.notificationBadge}><Text style={s.notificationBadgeText}>{unreadNotifications>99?"99+":unreadNotifications}</Text></View>}</Pressable><Pressable accessibilityRole="button" accessibilityLabel="Open profile" onPress={()=>router.push("/profile")} style={s.profileButton}><Text style={s.profileLetter}>{session?.user.email?.[0]?.toUpperCase()||"P"}</Text></Pressable></View></View>
     <View style={s.bannerWrap}>
       <ScrollView ref={bannerRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={event=>setActiveBanner(Math.round(event.nativeEvent.contentOffset.x/bannerWidth))} contentContainerStyle={s.bannerTrack}>
         {banners.map((banner,index)=><Pressable key={banner.title} onPress={()=>router.push(banner.route as any)} style={[s.promoBanner,{width:bannerWidth,backgroundColor:banner.background}]}>
@@ -76,7 +90,7 @@ export default function Home(){
   </ScrollView>;
 }
 const s=StyleSheet.create({
-screen:{flex:1,backgroundColor:"#F7F4FC"},content:{paddingBottom:34},header:{paddingHorizontal:20,paddingTop:19,paddingBottom:17,flexDirection:"row",alignItems:"center",justifyContent:"space-between",backgroundColor:"#FFFFFF",borderBottomWidth:1,borderBottomColor:"#EAE3F5"},brand:{fontSize:32,fontWeight:"900",letterSpacing:-1.8,color:"#35106F"},tagline:{fontSize:8.5,letterSpacing:1.6,color:"#655B80",marginTop:1,fontWeight:"700"},profileButton:{width:38,height:38,borderRadius:20,backgroundColor:"#F1EBFC",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#E7DEFA"},profileLetter:{fontSize:15,fontWeight:"800",color:"#6D28D9"},
+screen:{flex:1,backgroundColor:"#F7F4FC"},content:{paddingBottom:34},header:{paddingHorizontal:20,paddingTop:19,paddingBottom:17,flexDirection:"row",alignItems:"center",justifyContent:"space-between",backgroundColor:"#FFFFFF",borderBottomWidth:1,borderBottomColor:"#EAE3F5"},brand:{fontSize:32,fontWeight:"900",letterSpacing:-1.8,color:"#35106F"},tagline:{fontSize:8.5,letterSpacing:1.6,color:"#655B80",marginTop:1,fontWeight:"700"},headerActions:{flexDirection:"row",alignItems:"center",gap:10},notificationButton:{width:38,height:38,borderRadius:20,backgroundColor:"#FFFFFF",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#E7DEFA"},notificationBadge:{position:"absolute",right:-3,top:-4,minWidth:17,height:17,borderRadius:9,paddingHorizontal:4,backgroundColor:"#6D28D9",alignItems:"center",justifyContent:"center",borderWidth:1.5,borderColor:"#FFFFFF"},notificationBadgeText:{fontSize:8,fontWeight:"900",color:"#FFFFFF"},profileButton:{width:38,height:38,borderRadius:20,backgroundColor:"#F1EBFC",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#E7DEFA"},profileLetter:{fontSize:15,fontWeight:"800",color:"#6D28D9"},
 bannerWrap:{marginTop:18},bannerTrack:{paddingHorizontal:17},promoBanner:{height:238,borderRadius:29,padding:24,overflow:"hidden",justifyContent:"flex-start",borderWidth:1,borderColor:"rgba(255,255,255,.24)",elevation:8,shadowColor:"#24113F",shadowOpacity:.18,shadowRadius:16,shadowOffset:{width:0,height:8}},bannerEyebrow:{fontSize:9,fontWeight:"900",letterSpacing:1.8,color:"#E9D5FF"},bannerTitle:{fontSize:32,lineHeight:37,fontWeight:"900",letterSpacing:-1.1,color:"#FFFFFF",marginTop:17,maxWidth:"83%"},bannerBody:{fontSize:13,lineHeight:21,color:"#F0E7FF",marginTop:11,maxWidth:"76%"},bannerBottom:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:"auto"},bannerAction:{paddingHorizontal:18,paddingVertical:12,borderRadius:24,backgroundColor:"#FFFFFF",elevation:2},bannerActionText:{fontSize:11,fontWeight:"800",color:"#2E1065"},bannerNumber:{fontSize:9,color:"#E9D5FF",fontWeight:"700"},bannerGlow:{position:"absolute",borderRadius:100,opacity:.22},bannerGlowOne:{width:190,height:190,right:-30,top:-65},bannerGlowTwo:{width:150,height:150,right:55,bottom:-105,borderWidth:2,backgroundColor:"transparent"},bannerWatermark:{position:"absolute",right:22,top:25,fontSize:66,opacity:.35},bannerDots:{flexDirection:"row",justifyContent:"center",alignItems:"center",gap:6,marginTop:9},bannerDot:{width:6,height:6,borderRadius:4,backgroundColor:"#D8C9F2"},bannerDotActive:{width:19,backgroundColor:"#6D28D9"},primary:{backgroundColor:"#6D28D9",paddingHorizontal:16,paddingVertical:12,borderRadius:6,alignItems:"center",justifyContent:"center"},primaryText:{color:"#FFFFFF",fontWeight:"700",fontSize:13},secondary:{paddingHorizontal:15,paddingVertical:11,borderRadius:6,borderWidth:1,borderColor:"#C4B0F5",justifyContent:"center"},secondaryText:{color:"#2E1065",fontSize:13,fontWeight:"700"},freeNote:{color:"#655B80",fontSize:10,marginTop:15},heroDecoration:{position:"absolute",right:-45,bottom:-70,width:170,height:170},heroCircle:{width:170,height:170,borderRadius:90,backgroundColor:"#C4B0F5",opacity:.25},heroSpark:{position:"absolute",top:22,left:28,fontSize:36,color:"#6D28D9"},
 shelfSection:{marginTop:32},sectionHead:{paddingHorizontal:18,flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:12},sectionTitle:{fontSize:22,fontWeight:"900",color:"#24113F",letterSpacing:-.7},sectionSub:{fontSize:11,color:"#655B80",marginTop:3},seeAll:{fontSize:11,fontWeight:"700",color:"#6D28D9"},shelf:{paddingHorizontal:18,gap:12,paddingBottom:4},book:{width:140},cover:{width:140,height:210,borderRadius:13,backgroundColor:"#E9E1F6",borderWidth:1,borderColor:"#E4D9F0"},coverBlank:{alignItems:"center",justifyContent:"center",padding:10,backgroundColor:"#2E1065"},coverMark:{fontSize:30,color:"#C4B0F5",fontWeight:"900"},coverBlankTitle:{color:"#FFFFFF",fontSize:12,fontWeight:"800",textAlign:"center",marginTop:8},bookTitle:{fontSize:13,fontWeight:"800",lineHeight:18,color:"#24113F",marginTop:9},author:{fontSize:11,color:"#746987",marginTop:4},progressLabel:{fontSize:9,color:"#6D28D9",fontWeight:"700",marginTop:3},empty:{margin:18,padding:20,backgroundColor:"#FAF8FF",borderRadius:8,borderWidth:1,borderColor:"#E7DEFA",gap:12},emptyTitle:{fontSize:19,fontWeight:"800",color:"#1B1033"},footer:{marginTop:40,padding:24,borderTopWidth:1,borderTopColor:"#E7DEFA",backgroundColor:"#F0E9FA"},footerBrand:{fontSize:24,fontWeight:"900",color:"#2E1065"},footerText:{fontSize:12,color:"#655B80",marginTop:5},footerFine:{fontSize:9,color:"#6D28D9",letterSpacing:1.5,marginTop:10}
 });
