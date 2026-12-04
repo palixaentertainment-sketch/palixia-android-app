@@ -10,6 +10,14 @@ export default function Profile(){
  <View style={s.profileCard}><View style={s.avatar}><Text style={s.avatarText}>{email[0]?.toUpperCase()||"P"}</Text></View><Text style={s.email}>{email}</Text><Text style={s.note}>Your Palixia account is connected to this app.</Text></View>
  <Text style={s.section}>Your account</Text>
  <Pressable style={s.row} onPress={()=>router.push("/notifications")}><Text style={s.rowTitle}>Notifications</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/messages")}><Text style={s.rowTitle}>Messages from Palixia</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/groups")}><Text style={s.rowTitle}>Reading groups</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/fridays")}><Text style={s.rowTitle}>Palixia Fridays</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/offline")}><Text style={s.rowTitle}>Offline library</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/info/short-story-challenge")}><Text style={s.rowTitle}>Short Story Challenge</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/info/roadmap")}><Text style={s.rowTitle}>Roadmap</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/info/help")}><Text style={s.rowTitle}>Help centre</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/info/about")}><Text style={s.rowTitle}>About Palixia</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/(tabs)/library")}><Text style={s.rowTitle}>My library</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/writing")}><Text style={s.rowTitle}>My Writing</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/earnings")}><Text style={s.rowTitle}>Author earnings</Text><Text style={s.arrow}>›</Text></Pressable>
