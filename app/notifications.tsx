@@ -37,7 +37,8 @@ export default function Notifications(){
     path=url.pathname+url.search;
    }catch{Alert.alert("Invalid link","This notification does not contain a valid destination.");return;}
   }
-  const clean=path.split("?")[0].replace(/\\/$/,"")||"/";
+  const basePath=path.split("?")[0];
+  const clean=(basePath.length>1&&basePath.endsWith("/")?basePath.slice(0,-1):basePath)||"/";
   const parts=clean.split("/").filter(Boolean);
   const id=parts[1];
   if(parts[0]==="book"&&id){router.push({pathname:"/book/[id]",params:{id}});return;}
