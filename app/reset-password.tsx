@@ -45,8 +45,7 @@ export default function ResetPassword(){
   }
   Linking.getInitialURL().then(handle);
   const sub=Linking.addEventListener("url",event=>handle(event.url));
-  const {data}=supabase.auth.getSession();
-  data.then(({data:sessionData})=>{if(active&&sessionData.session)setReady(true);});
+  supabase.auth.getSession().then(({data:sessionData})=>{if(active&&sessionData.session)setReady(true);});
   return()=>{active=false;sub.remove();};
  },[]);
 
