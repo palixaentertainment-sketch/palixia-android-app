@@ -7,7 +7,7 @@ export default function BookDetail(){
  const {id}=useLocalSearchParams<{id:string}>();const router=useRouter();
  const [book,setBook]=useState<any>(null);const [chapters,setChapters]=useState<Chapter[]>([]);const [loading,setLoading]=useState(true);const [saving,setSaving]=useState(false);const [saved,setSaved]=useState(false);const [resumeChapter,setResumeChapter]=useState<string|null>(null);const [resumePercent,setResumePercent]=useState(0);
  useEffect(()=>{if(!id)return;let alive=true;(async()=>{
-  const [b,c,user]=await Promise.all([supabase.from("books").select("id,title,description,cover_url,author_id").eq("id",id).maybeSingle(),supabase.from("chapters").select("id,chapter_number,title,is_free").eq("book_id",id).eq("status","published").eq("is_free",true).order("chapter_number",{ascending:true}),supabase.auth.getUser()]);
+  const [b,c,user]=await Promise.all([supabase.from("books").select("id,title,description,cover_url,author_id").eq("id",id).maybeSingle(),supabase.from("chapters").select("id,chapter_number,title,is_free").eq("book_id",id).eq("status","published").order("chapter_number",{ascending:true}),supabase.auth.getUser()]);
   if(!alive)return;if(b.data)setBook(b.data);if(c.data)setChapters(c.data as Chapter[]);
   if(user.data.user){const [mark,progress]=await Promise.all([supabase.from("bookmarks").select("id").eq("book_id",id).eq("user_id",user.data.user.id).maybeSingle(),supabase.from("reading_progress").select("chapter_id,progress").eq("book_id",id).eq("user_id",user.data.user.id).maybeSingle()]);if(!alive)return;setSaved(Boolean(mark.data));if(progress.data?.chapter_id){setResumeChapter(progress.data.chapter_id);setResumePercent(progress.data.progress||0);}}
   setLoading(false);
@@ -20,7 +20,7 @@ export default function BookDetail(){
    {!!book.description&&<View style={s.descriptionBox}><Text style={s.section}>About this story</Text><Text style={s.description}>{book.description}</Text></View>}
    {resumeChapter?<Pressable onPress={()=>router.push({pathname:"/chapter/[id]",params:{id:resumeChapter}})} style={s.resume}><Text style={s.resumeKicker}>CONTINUE READING · {resumePercent}%</Text><Text style={s.resumeText}>Pick up where you left off →</Text><View style={s.track}><View style={[s.fill,{width:`${resumePercent}%`}]}/></View></Pressable>:null}
    <View style={s.chapterHead}><Text style={s.section}>Chapters</Text><Text style={s.chapterCount}>{chapters.length} available</Text></View>
-   {chapters.length===0?<Text style={s.empty}>No free published chapters are available in the app yet.</Text>:chapters.map(ch=><Pressable key={ch.id} onPress={()=>router.push({pathname:"/chapter/[id]",params:{id:ch.id}})} style={s.chapter}><View style={s.chapterNum}><Text style={s.number}>{String(ch.chapter_number).padStart(2,"0")}</Text></View><View style={{flex:1}}><Text style={s.chapterLabel}>CHAPTER {ch.chapter_number}</Text><Text style={s.chapterTitle}>{ch.title}</Text></View><Text style={s.open}>›</Text></Pressable>)}
+   {chapters.length===0?<Text style={s.empty}>No published chapters are available yet.</Text>:chapters.map(ch=><Pressable key={ch.id} onPress={()=>router.push({pathname:"/chapter/[id]",params:{id:ch.id}})} style={s.chapter}><View style={s.chapterNum}><Text style={s.number}>{String(ch.chapter_number).padStart(2,"0")}</Text></View><View style={{flex:1}}><Text style={s.chapterLabel}>CHAPTER {ch.chapter_number}</Text><Text style={s.chapterTitle}>{ch.title}</Text></View><Text style={s.open}>›</Text></Pressable>)}
   </>}
  </ScrollView>;
 }
