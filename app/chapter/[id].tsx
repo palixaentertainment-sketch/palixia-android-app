@@ -41,6 +41,7 @@ export default function ChapterReader() {
   const [fontSize, setFontSize] = useState(18);
   const [lineHeight, setLineHeight] = useState(1.8);
   const [dark, setDark] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
   const [showChapters, setShowChapters] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -213,12 +214,12 @@ export default function ChapterReader() {
       <Pressable onPress={() => router.push("/book/" + book.id)} hitSlop={10} style={s.headerSide}><Text style={s.headerAction}>‹ Exit</Text></Pressable>
       <Pressable style={s.headerCenter} onPress={() => setShowChapters(v => !v)}>
         <Text numberOfLines={1} style={[s.bookName, { color: fg }]}>{book.title}</Text>
-        <Text style={[s.headerMeta, { color: muted }]}>Chapter {chapter.chapter_number} · {overallProgress}% of book</Text>
+        <Text style={[s.headerMeta, { color: muted }]}>Chapter {chapter.chapter_number} · {overallProgress}% of book · tap for contents</Text>
       </Pressable>
-      <Pressable onPress={() => setDark(v => { saveSettings({ dark: !v }); return !v; })} style={s.headerSide}><Text style={s.headerAction}>{dark ? "Light" : "Dark"}</Text></Pressable>
+      <Pressable onPress={() => setFocusMode(v => !v)} style={s.headerSide}><Text style={s.headerAction}>{focusMode ? "Exit focus" : "Focus"}</Text></Pressable>
     </View>
     <View style={[s.progressTrack, { backgroundColor: line }]}><View style={[s.progressFill, { width: `${chapters.length ? overallProgress : chapterProgress}%` as `${number}%` }]} /></View>
-    <View style={[s.toolbar, { borderBottomColor: line }]}>
+    {!focusMode && <View style={[s.toolbar, { borderBottomColor: line }]}>
       <Pressable onPress={() => setFontSize(v => { const n = Math.max(15, v - 1); saveSettings({ fontSize: n }); return n; })} style={s.tool}><Text style={s.toolText}>A−</Text></Pressable>
       <Text style={[s.toolLabel, { color: muted }]}>{fontSize} pt</Text>
       <Pressable onPress={() => setFontSize(v => { const n = Math.min(25, v + 1); saveSettings({ fontSize: n }); return n; })} style={s.tool}><Text style={s.toolText}>A+</Text></Pressable>
@@ -260,11 +261,11 @@ const s = StyleSheet.create({
   toolDivider: { width: 1, height: 24, backgroundColor: "#E7DEFA", marginHorizontal: 2 },
   bookmark: { minHeight: 38, justifyContent: "center", paddingHorizontal: 10 },
   bookmarkText: { color: PURPLE, fontSize: 11, fontWeight: "800" },
-  readContent: { paddingHorizontal: 25, paddingTop: 31, paddingBottom: 55, width: "100%", maxWidth: 680, alignSelf: "center" },
+  readContent: { paddingHorizontal: 27, paddingTop: 38, paddingBottom: 65, width: "100%", maxWidth: 680, alignSelf: "center" },
   eyebrow: { color: PURPLE, fontSize: 9, fontWeight: "900", letterSpacing: 1.6 },
   chapterTitle: { fontSize: 28, lineHeight: 35, fontWeight: "900", letterSpacing: -0.5, marginTop: 10 },
   rule: { height: 1, marginVertical: 25 },
-  paragraph: { fontFamily: "Georgia", letterSpacing: 0.05, marginBottom: 18 },
+  paragraph: { fontFamily: "Georgia", letterSpacing: 0.08, marginBottom: 21 },
   endText: { fontSize: 12, textAlign: "center", marginTop: 26, marginBottom: 28 },
   navigation: { flexDirection: "row", gap: 10, marginTop: 8 },
   navButton: { flex: 1, minWidth: 0, minHeight: 66, padding: 11, borderWidth: 1, borderRadius: 8, justifyContent: "center" },
