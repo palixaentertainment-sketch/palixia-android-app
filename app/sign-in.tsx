@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {useLocalSearchParams,useRouter} from "expo-router";
 import {Alert,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
@@ -16,6 +17,7 @@ export default function SignIn(){
   setBusy(false);
   if(result.error)Alert.alert("Authentication failed",result.error.message);
   else if(register&&!result.data.session)Alert.alert("Check your email","Confirm your email address, then sign in.");
+  else if(result.data.session)router.replace(returnTo as never);
  }
  async function google(){
   if(!supabaseConfigured){Alert.alert("Connection needed","Palixia's Supabase public key is not configured in this build.");return;}
@@ -27,8 +29,8 @@ export default function SignIn(){
    const result=await WebBrowser.openAuthSessionAsync(data.url,redirectTo);
    if(result.type==="success"){
     const callback=new URL(result.url);const code=callback.searchParams.get("code");
-    if(code){const {error:exchangeError}=await supabase.auth.exchangeCodeForSession(code);if(exchangeError)throw exchangeError;}
-    else {const hash=new URLSearchParams(result.url.split("#")[1]||"");const access_token=hash.get("access_token");const refresh_token=hash.get("refresh_token");if(access_token&&refresh_token){const {error:sessionError}=await supabase.auth.setSession({access_token,refresh_token});if(sessionError)throw sessionError;}else throw new Error("Google did not return a sign-in session.");}
+    if(code){const {error:exchangeError}=await supabase.auth.exchangeCodeForSession(code);if(exchangeError)throw exchangeError;router.replace(returnTo as never);}
+    else {const hash=new URLSearchParams(result.url.split("#")[1]||"");const access_token=hash.get("access_token");const refresh_token=hash.get("refresh_token");if(access_token&&refresh_token){const {error:sessionError}=await supabase.auth.setSession({access_token,refresh_token});if(sessionError)throw sessionError;router.replace(returnTo as never);}else throw new Error("Google did not return a sign-in session.");}
    }
   }catch(e){Alert.alert("Google sign-in failed",e instanceof Error?e.message:"Please try again.");}
   finally{setBusy(false);}
