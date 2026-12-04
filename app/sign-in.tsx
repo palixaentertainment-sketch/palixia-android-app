@@ -31,7 +31,7 @@ export default function SignIn(){
   if(!validEmail(email)){setError("Enter a valid email address to continue.");return;}
   if(mode==="forgot"){
    setBusy(true);
-   const {error:e}=await supabase.auth.resetPasswordForEmail(email.trim());
+   const {error:e}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:Linking.createURL("reset-password")});
    setBusy(false);
    if(e)setError(e.message);else setNotice("If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.");
    return;
