@@ -10,6 +10,7 @@ export default function Profile(){
  <View style={s.profileCard}><View style={s.avatar}><Text style={s.avatarText}>{email[0]?.toUpperCase()||"P"}</Text></View><Text style={s.email}>{email}</Text><Text style={s.note}>Your Palixia account is connected to this app.</Text></View>
  <Text style={s.section}>Your account</Text>
  <Pressable style={s.row} onPress={()=>router.push("/(tabs)/library")}><Text style={s.rowTitle}>My library</Text><Text style={s.arrow}>›</Text></Pressable>
+ <Pressable style={s.row} onPress={()=>router.push("/writing")}><Text style={s.rowTitle}>My Writing</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/(tabs)/discover")}><Text style={s.rowTitle}>Discover stories</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.row} onPress={()=>router.push("/(tabs)/community")}><Text style={s.rowTitle}>Community</Text><Text style={s.arrow}>›</Text></Pressable>
  <Pressable style={s.signOut} onPress={()=>Alert.alert("Sign out","Are you sure you want to sign out?",[{text:"Cancel",style:"cancel"},{text:"Sign out",style:"destructive",onPress:logout}])}><Text style={s.signOutText}>Sign out</Text></Pressable>
