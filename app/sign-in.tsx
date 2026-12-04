@@ -1,6 +1,7 @@
 import {useState} from "react";
-import {Alert,KeyboardAvoidingView,Linking,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
+import {Alert,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import * as WebBrowser from "expo-web-browser";
+import * as Linking from "expo-linking";
 import {supabase,supabaseConfigured} from "../lib/supabase";
 WebBrowser.maybeCompleteAuthSession();
 
