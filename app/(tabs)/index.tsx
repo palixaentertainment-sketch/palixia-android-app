@@ -28,17 +28,18 @@ export default function Home(){
     {eyebrow:"SUPPORT INDIE WRITERS",title:"Help a story go further.",body:"Send Sparks to support the writers whose work you love.",action:"Discover writers",background:"#3B176D",accent:"#A78BFA",route:"/discover"}
   ];
   useEffect(()=>{const timer=setInterval(()=>{setActiveBanner(current=>{const next=(current+1)%banners.length;bannerRef.current?.scrollTo({x:next*bannerWidth,animated:true});return next;});},5000);return()=>clearInterval(timer);},[bannerWidth]);
-  const [featured,setFeatured]=useState<Book[]>([]);const [newest,setNewest]=useState<Book[]>([]);const [trending,setTrending]=useState<Book[]>([]);const [completed,setCompleted]=useState<Book[]>([]);const [continueReading,setContinueReading]=useState<Book[]>([]);
+  const [featured,setFeatured]=useState<Book[]>([]);const [newest,setNewest]=useState<Book[]>([]);const [trending,setTrending]=useState<Book[]>([]);const [ongoing,setOngoing]=useState<Book[]>([]);const [completed,setCompleted]=useState<Book[]>([]);const [continueReading,setContinueReading]=useState<Book[]>([]);
   const [loading,setLoading]=useState(true);const [refreshing,setRefreshing]=useState(false);const [unreadNotifications,setUnreadNotifications]=useState(0);
   const load=useCallback(async()=>{
     const fields="id,title,cover_url,author_name,genre_name,chapter_count,description,story_status";
-    const [f,n,t,c]=await Promise.all([
+    const [f,n,t,c,o]=await Promise.all([
       supabase.from("book_cards").select(fields).eq("book_type","text").eq("featured",true).order("created_at",{ascending:false}).limit(8),
       supabase.from("book_cards").select(fields).eq("book_type","text").order("created_at",{ascending:false}).limit(12),
       supabase.from("book_cards").select(fields).eq("book_type","text").order("reads",{ascending:false}).limit(8),
-      supabase.from("book_cards").select(fields).eq("book_type","text").eq("story_status","completed").order("created_at",{ascending:false}).limit(8)
+      supabase.from("book_cards").select(fields).eq("book_type","text").eq("story_status","completed").order("created_at",{ascending:false}).limit(8),
+      supabase.from("book_cards").select(fields).eq("book_type","text").eq("story_status","ongoing").order("created_at",{ascending:false}).limit(8)
     ]);
-    setFeatured(f.data||[]);setNewest(n.data||[]);setTrending(t.data||[]);setCompleted(c.data||[]);
+    setFeatured(f.data||[]);setNewest(n.data||[]);setTrending(t.data||[]);setCompleted(c.data||[]);setOngoing(o.data||[]);
     if(session?.user.id){
       const p=await supabase.from("reading_progress").select("book_id,progress,updated_at").eq("user_id",session.user.id).order("updated_at",{ascending:false}).limit(8);
       const ids=(p.data||[]).map(x=>x.book_id);
@@ -82,9 +83,10 @@ export default function Home(){
       <Shelf title="Pick up where you left off" subtitle="Continue reading from your saved progress." books={continueReading} onBook={open}/>
       <Shelf title="Featured on Palixia" subtitle="Stories selected by the Palixia team." books={featured} onBook={open}/>
       <Shelf title="Trending now" subtitle="Stories readers are spending time with." books={trending} onBook={open}/>
+      <Shelf title="Ongoing stories" subtitle="Follow stories that are still unfolding." books={ongoing} onBook={open}/>
       <Shelf title="New stories" subtitle="Recent releases from independent writers." books={newest} onBook={open}/>
       <Shelf title="Completed stories" subtitle="Enjoy a story from beginning to end." books={completed} onBook={open}/>
-      {!featured.length&&!newest.length&&!trending.length&&!completed.length&&!continueReading.length&&<View style={s.empty}><Text style={s.emptyTitle}>Your next story is waiting.</Text><Text style={s.sectionSub}>Explore Palixia to find independent stories and new voices.</Text><Pressable onPress={()=>router.push("/discover")} style={s.primary}><Text style={s.primaryText}>Discover stories</Text></Pressable></View>}
+      {!featured.length&&!newest.length&&!trending.length&&!ongoing.length&&!completed.length&&!continueReading.length&&<View style={s.empty}><Text style={s.emptyTitle}>Your next story is waiting.</Text><Text style={s.sectionSub}>Explore Palixia to find independent stories and new voices.</Text><Pressable onPress={()=>router.push("/discover")} style={s.primary}><Text style={s.primaryText}>Discover stories</Text></Pressable></View>}
     </>}
     <View style={s.footer}><Text style={s.footerBrand}>palixia</Text><Text style={s.footerText}>A home for independent stories.</Text><Text style={s.footerFine}>Read · Publish · Connect</Text></View>
   </ScrollView>;
