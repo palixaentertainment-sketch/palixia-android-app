@@ -6,7 +6,7 @@ export default function TabLayout(){
     headerShown:false,
     tabBarHideOnKeyboard:true,
     sceneStyle:{backgroundColor:"#F7F4FC"},
-    tabBarStyle:{position:"absolute",left:14,right:14,bottom:9,height:59,borderRadius:30,backgroundColor:"#24113F",borderTopWidth:0,paddingTop:5,paddingBottom:5,elevation:16,shadowColor:"#24113F",shadowOpacity:0.2,shadowRadius:14,shadowOffset:{width:0,height:6}},
+    tabBarStyle:{display:"none"},
     tabBarItemStyle:{borderRadius:24,marginHorizontal:3,marginVertical:3},
     tabBarActiveBackgroundColor:"#6D28D9",
     tabBarActiveTintColor:"#FFFFFF",
