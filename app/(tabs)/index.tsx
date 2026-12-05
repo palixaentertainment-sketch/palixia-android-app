@@ -91,7 +91,7 @@ export default function Home(){
    void Linking.openURL(url).catch(()=>{});
    return false;
   }
-  if(url.startsWith("https://anuwewysvhxfsjksqexn.supabase.co/auth/v1/authorize")||url.startsWith("https://palixia.com/")||url==="https://palixia.com"||url.startsWith("http://localhost")){
+  if(url.startsWith("https://anuwewysvhxfsjksqexn.supabase.co/auth/v1/authorize")||url.startsWith("https://checkout.paystack.com/")||url.startsWith("https://paystack.com/")||url.startsWith("https://standard.paystack.co/")||url.startsWith("https://palixia.com/")||url==="https://palixia.com"||url.startsWith("http://localhost")){
    return true;
   }
   if(url.startsWith("https://www.palixia.com/")){
