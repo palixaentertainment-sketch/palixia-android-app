@@ -51,7 +51,7 @@ export default function Profile(){
  </ScrollView>;
 }
 const s=StyleSheet.create({
- screen:{flex:1,backgroundColor:"#F7F4FC"},content:{paddingHorizontal:18,paddingTop:27,paddingBottom:42},
+ screen:{flex:1,backgroundColor:"#F7F4FC"},content:{paddingHorizontal:18,paddingTop:27,paddingBottom:108},
  heading:{marginBottom:21},eyebrow:{fontSize:9,fontWeight:"900",letterSpacing:1.7,color:"#6D28D9"},title:{fontSize:32,fontWeight:"900",letterSpacing:-1,color:"#24113F",marginTop:7},subtitle:{fontSize:12,lineHeight:19,color:"#746987",marginTop:5},
  accountCard:{backgroundColor:"#35106F",borderRadius:24,borderWidth:1,borderColor:"#4D2A78",padding:19,shadowColor:"#24113F",shadowOpacity:.14,shadowRadius:17,shadowOffset:{width:0,height:7},elevation:4},
  accountTop:{flexDirection:"row",alignItems:"center",gap:13},avatar:{width:54,height:54,borderRadius:27,backgroundColor:"#D7B85A",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#E8D58B"},avatarText:{fontSize:21,fontWeight:"900",color:"#35106F"},accountCopy:{flex:1},accountLabel:{fontSize:8,fontWeight:"900",letterSpacing:1.3,color:"#DCCBFA"},email:{fontSize:13,fontWeight:"800",color:"#FFFFFF",marginTop:4},accountHint:{fontSize:10,color:"#E4D9F4",marginTop:4},onlineDot:{width:9,height:9,borderRadius:5,backgroundColor:"#37A879"},
