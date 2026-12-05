@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {ActivityIndicator,BackHandler,Linking,Platform,StatusBar,StyleSheet,Text,View} from "react-native";
 import {useFocusEffect} from "expo-router";
-import {WebView,type WebViewNavigation} from "react-native-webview";
+import {WebView} from "react-native-webview";
 import * as WebBrowser from "expo-web-browser";
 import * as ExpoLinking from "expo-linking";
 import {supabase} from "../../lib/supabase";
@@ -81,7 +81,7 @@ export default function Home(){
   }
  },[authBusy]);
 
- const onShouldStart=useCallback((request:WebViewNavigation)=>{
+ const onShouldStart=useCallback((request:{url:string})=>{
   const url=request.url||"";
   if(url.startsWith("https://accounts.google.com/")||url.startsWith("https://oauth.googleusercontent.com/")){
    void startGoogleAuth();
@@ -91,7 +91,7 @@ export default function Home(){
    void Linking.openURL(url).catch(()=>{});
    return false;
   }
-  if(url.startsWith("https://palixia.com/")||url==="https://palixia.com"||url.startsWith("http://localhost")){
+  if(url.startsWith("https://anuwewysvhxfsjksqexn.supabase.co/auth/v1/authorize")||url.startsWith("https://palixia.com/")||url==="https://palixia.com"||url.startsWith("http://localhost")){
    return true;
   }
   if(url.startsWith("https://www.palixia.com/")){
