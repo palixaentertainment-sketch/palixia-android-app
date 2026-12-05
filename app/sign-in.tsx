@@ -3,12 +3,12 @@ import {useLocalSearchParams,useRouter} from "expo-router";
 import {ActivityIndicator,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
-import {Ionicons} from "@expo/vector-icons";
+import {Ionicons,FontAwesome5} from "@expo/vector-icons";
 import {supabase,supabaseConfigured} from "../lib/supabase";
 WebBrowser.maybeCompleteAuthSession();
 
 type Mode="login"|"register"|"forgot";
-const validEmail=(value:string)=>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value.trim());
+const validEmail=(value:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 export default function SignIn(){
  const router=useRouter();
@@ -94,7 +94,7 @@ export default function SignIn(){
     <Text style={s.subtitle}>{subtitle}</Text>
    </View>
    {mode!=="forgot"&&<Pressable disabled={busy} onPress={google} style={[s.googleButton,busy&&s.disabled]}>
-    <View style={s.googleIcon}><Text style={s.googleG}>G</Text></View><Text style={s.googleText}>Continue with Google</Text><Ionicons name="arrow-forward" size={17} color="#4D376E"/>
+    <View style={s.googleIcon}><FontAwesome5 name="google" size={17} color="#4285F4"/></View><Text style={s.googleText}>Continue with Google</Text><Ionicons name="arrow-forward" size={17} color="#4D376E"/>
    </Pressable>}
    {mode!=="forgot"&&<View style={s.dividerRow}><View style={s.divider}/><Text style={s.dividerText}>OR USE YOUR EMAIL</Text><View style={s.divider}/></View>}
    <View style={s.formCard}>
